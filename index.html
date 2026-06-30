@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Quest</title>
+<style>
+  :root{
+    --sky-top:#BFEAF5;
+    --sky-bottom:#E9F8E0;
+    --grass:#8FD14F;
+    --grass-dark:#6CB23B;
+    --path:#F4D58D;
+    --path-edge:#C9A96A;
+    --sun:#FFD23F;
+    --coral:#FF6B6B;
+    --ink:#2E4A2E;
+    --card-bg:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    font-family:'Trebuchet MS','Comic Sans MS',Verdana,sans-serif;
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  body{
+    background:linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-top) 55%, var(--sky-bottom) 55%, var(--sky-bottom) 100%);
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:16px;
+  }
+  .sun{
+    position:fixed; top:24px; right:24px; width:70px; height:70px;
+    background:var(--sun); border-radius:50%;
+    box-shadow:0 0 0 8px rgba(255,210,63,0.35);
+    z-index:0;
+  }
+  .cloud{ position:fixed; background:#fff; border-radius:50px; opacity:0.9; z-index:0; }
+  h1{ font-size:2rem; margin:6px 0 2px 0; text-align:center; text-shadow:2px 2px 0 #fff; z-index:1; }
+  .subtitle{ margin:0 0 14px 0; opacity:0.8; text-align:center; z-index:1;}
+
+  /* ---------- PLAYER SELECT ---------- */
+  #playerScreen{ width:100%; max-width:560px; z-index:1; }
+  .player-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px; }
+  .player-card{
+    background:var(--card-bg); border:4px solid transparent; border-radius:22px;
+    padding:20px 10px; text-align:center; cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,0.08);
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .player-card:hover{ transform:translateY(-4px); border-color:var(--coral); }
+  .player-card .emoji{ font-size:3rem; display:block; }
+  .player-card .pname{ font-weight:bold; margin-top:8px; font-size:1.1rem; }
+  .player-card .pstatus{ font-size:.8rem; opacity:.65; margin-top:4px; }
+  .rename-btn{
+    margin-top:8px; background:none; border:none; text-decoration:underline;
+    font-size:.75rem; opacity:.55; cursor:pointer; color:var(--ink);
+  }
+
+  /* ---------- CHARACTER SELECT ---------- */
+  #selectScreen{ width:100%; max-width:760px; z-index:1; display:none; }
+  .char-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:10px; }
+  .char-card{
+    background:var(--card-bg); border:4px solid transparent; border-radius:22px;
+    padding:18px 8px 14px 8px; text-align:center; cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,0.08);
+    transition:transform .15s ease, border-color .15s ease;
+    user-select:none;
+  }
+  .char-card:hover{ transform:translateY(-4px); border-color:var(--coral); }
+  .char-card .emoji{ font-size:3.4rem; display:block; }
+  .char-card .name{ font-weight:bold; margin-top:6px; font-size:1.05rem;}
+  .char-card .verb{ font-size:.8rem; opacity:.65; margin-top:2px;}
+  .back-link{ background:none; border:none; text-decoration:underline; cursor:pointer; opacity:.6; margin-bottom:10px; font-size:.9rem; color:var(--ink); }
+
+  /* ---------- MAP SCREEN ---------- */
+  #mapScreen{ width:100%; max-width:980px; display:none; flex-direction:column; align-items:center; z-index:1;}
+  .topbar{
+    width:100%; display:flex; justify-content:space-between; align-items:center;
+    background:#ffffffcc; border-radius:16px; padding:8px 16px; margin-bottom:10px;
+    font-size:.95rem; flex-wrap:wrap; gap:6px;
+  }
+  .topbar b{ font-size:1.1rem; }
+  .progress-pill{ background:var(--grass-dark); color:#fff; padding:4px 12px; border-radius:999px; font-weight:bold; }
+  .link-btn{ background:none; border:none; text-decoration:underline; cursor:pointer; color:var(--ink); opacity:.6; font-size:.85rem; }
+
+  .map-wrap{
+    position:relative; width:100%; border-radius:24px; overflow:hidden;
+    background:linear-gradient(to bottom, var(--grass) 0%, var(--grass-dark) 100%);
+    box-shadow:0 8px 0 rgba(0,0,0,0.08);
+  }
+  .map-wrap svg{ display:block; width:100%; height:auto; }
+  .node-label{ font-size:18px; font-weight:bold; fill:#6b4f23; font-family:inherit; }
+  .token{
+    position:absolute; font-size:34px; line-height:1;
+    transform:translate(-50%,-65%);
+    transition:left .7s cubic-bezier(.34,1.56,.64,1), top .7s cubic-bezier(.34,1.56,.64,1);
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,0.25));
+    pointer-events:none;
+  }
+  .token.hop{ animation:hopAnim .7s ease; }
+  @keyframes hopAnim{
+    0%{ transform:translate(-50%,-65%) scale(1) rotate(0deg);}
+    35%{ transform:translate(-50%,-130%) scale(1.15) rotate(-8deg);}
+    70%{ transform:translate(-50%,-40%) scale(0.95) rotate(6deg);}
+    100%{ transform:translate(-50%,-65%) scale(1) rotate(0deg);}
+  }
+  .token.stomp{ animation:stompAnim .7s steps(6); }
+  @keyframes stompAnim{
+    0%,100%{ transform:translate(-50%,-65%) scale(1);}
+    20%{ transform:translate(-48%,-55%) scale(1.1,0.9) rotate(-4deg);}
+    40%{ transform:translate(-52%,-65%) scale(1.05,1.05) rotate(4deg);}
+    60%{ transform:translate(-48%,-55%) scale(1.1,0.9) rotate(-3deg);}
+    80%{ transform:translate(-52%,-60%) scale(1.02,1.02) rotate(2deg);}
+  }
+  .token.lumber{ animation:lumberAnim .7s ease-in-out; }
+  @keyframes lumberAnim{
+    0%,100%{ transform:translate(-50%,-65%) rotate(0deg);}
+    25%{ transform:translate(-58%,-60%) rotate(-10deg);}
+    50%{ transform:translate(-50%,-70%) rotate(0deg);}
+    75%{ transform:translate(-42%,-60%) rotate(10deg);}
+  }
+
+  .action-area{ margin-top:16px; text-align:center; z-index:1; }
+  .read-btn{
+    background:var(--coral); color:#fff; border:none; border-radius:999px;
+    padding:16px 32px; font-size:1.15rem; font-weight:bold; cursor:pointer;
+    box-shadow:0 5px 0 #c94f4f;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .read-btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #c94f4f; }
+  .read-btn:disabled{ opacity:.5; cursor:default; box-shadow:0 5px 0 #c94f4f; }
+  .undo-btn{
+    margin-top:10px; background:none; border:none; text-decoration:underline;
+    cursor:pointer; color:var(--ink); opacity:.55; font-size:.85rem;
+  }
+  .undo-btn:hover{ opacity:.85; }
+  .hint{ margin-top:8px; font-size:.85rem; opacity:.65; }
+
+  /* ---------- MODAL ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(20,40,20,0.55);
+    display:none; align-items:center; justify-content:center; z-index:10; padding:16px;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    position:relative; overflow:hidden;
+    background:#fff; border-radius:28px; padding:30px 26px; max-width:380px; text-align:center;
+    box-shadow:0 14px 0 rgba(0,0,0,0.15);
+    animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn{ 0%{ transform:scale(.5); opacity:0;} 100%{ transform:scale(1); opacity:1;} }
+  .modal .big-emoji{ font-size:4rem; display:block; margin-bottom:6px; }
+  .modal .dance{ animation:danceAnim 0.6s ease-in-out infinite; display:inline-block; }
+  @keyframes danceAnim{
+    0%,100%{ transform:rotate(-12deg) translateY(0);}
+    50%{ transform:rotate(12deg) translateY(-10px);}
+  }
+  .modal h2{ margin:4px 0; }
+  .modal p{ margin:6px 0 18px 0; line-height:1.4; }
+  .modal-btn{
+    background:var(--grass-dark); color:#fff; border:none; border-radius:999px;
+    padding:12px 26px; font-size:1rem; font-weight:bold; cursor:pointer;
+  }
+  .modal.grand{ background:linear-gradient(160deg,#FFF6D9,#FFE7A0); }
+  .confetti{ position:absolute; top:-10px; font-size:1.4rem; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(420px) rotate(360deg); opacity:0; } }
+
+  .mini-modal{ max-width:320px; }
+  .mini-modal h3{ margin:6px 0; }
+  .mini-modal p{ margin:6px 0 18px 0; }
+  .mini-actions{ display:flex; gap:10px; justify-content:center; }
+  .mini-btn{
+    border:none; border-radius:999px; padding:10px 20px; font-size:.95rem; font-weight:bold; cursor:pointer;
+  }
+  .mini-btn.confirm{ background:var(--grass-dark); color:#fff; }
+  .mini-btn.cancel{ background:#eee; color:var(--ink); }
+  .mini-modal input[type=text]{
+    width:100%; padding:10px 12px; border-radius:12px; border:2px solid #ddd;
+    font-size:1rem; margin-bottom:16px; text-align:center; font-family:inherit;
+  }
+
+  .save-note{
+    margin-top:18px; font-size:.7rem; opacity:.5; text-align:center; max-width:400px; z-index:1;
+  }
+</style>
+</head>
+<body>
+
+<div class="sun"></div>
+<div class="cloud" style="top:60px;left:8%;width:90px;height:34px;"></div>
+<div class="cloud" style="top:100px;left:70%;width:70px;height:28px;"></div>
+
+<h1>📖 Reading Quest</h1>
+<p class="subtitle" id="subtitle">Finish a reading session, take a step on the map!</p>
+
+<!-- PLAYER SELECT -->
+<div id="playerScreen">
+  <div class="player-grid">
+    <div class="player-card" data-player="p1">
+      <span class="emoji" id="p1Emoji">🙋</span>
+      <div class="pname" id="p1Name">Kid 1</div>
+      <div class="pstatus" id="p1Status">Tap to start</div>
+      <button class="rename-btn" data-rename="p1">rename</button>
+    </div>
+    <div class="player-card" data-player="p2">
+      <span class="emoji" id="p2Emoji">🙋</span>
+      <div class="pname" id="p2Name">Kid 2</div>
+      <div class="pstatus" id="p2Status">Tap to start</div>
+      <button class="rename-btn" data-rename="p2">rename</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHARACTER SELECT -->
+<div id="selectScreen">
+  <button class="back-link" id="backFromSelect">&larr; back to players</button>
+  <div class="char-grid">
+    <div class="char-card" data-char="rabbit"><span class="emoji">🐰</span><div class="name">Rabbit</div><div class="verb">hops along the path</div></div>
+    <div class="char-card" data-char="dino"><span class="emoji">🦕</span><div class="name">Dinosaur</div><div class="verb">stomps along the path</div></div>
+    <div class="char-card" data-char="bear"><span class="emoji">🐻</span><div class="name">Bear</div><div class="verb">waddles along the path</div></div>
+  </div>
+</div>
+
+<!-- MAP SCREEN -->
+<div id="mapScreen">
+  <div class="topbar">
+    <div><span id="charEmoji"></span> <b id="charName"></b> is exploring!</div>
+    <div class="progress-pill" id="progressPill">0 / 50</div>
+    <div>
+      <button class="link-btn" id="changeCharBtn">change explorer</button>
+      &nbsp;|&nbsp;
+      <button class="link-btn" id="switchPlayerBtn">switch player</button>
+    </div>
+  </div>
+
+  <div class="map-wrap">
+    <svg id="mapSvg" viewBox="0 0 1000 620"></svg>
+    <div class="token" id="token">🐰</div>
+  </div>
+
+  <div class="action-area">
+    <button class="read-btn" id="readBtn">✅ I finished a reading session!</button>
+    <div><button class="undo-btn" id="undoBtn">↩️ Oops, undo last step</button></div>
+    <div class="hint" id="hint">Tap this every time your reader finishes a session.</div>
+  </div>
+</div>
+
+<p class="save-note">Progress is saved in this browser on this device. Use the same browser each time to keep it.</p>
+
+<!-- MILESTONE MODAL -->
+<div class="overlay" id="milestoneOverlay">
+  <div class="modal" id="milestoneModal">
+    <span class="big-emoji dance" id="milestoneEmoji">🎁</span>
+    <h2>Congrats!</h2>
+    <p id="milestoneText">5 minutes of Nintendo playtime earned!</p>
+    <button class="modal-btn" id="milestoneClose">Yay! Keep going</button>
+  </div>
+</div>
+
+<!-- GRAND PRIZE MODAL -->
+<div class="overlay" id="grandOverlay">
+  <div class="modal grand" id="grandModal">
+    <span class="big-emoji dance">🏆</span>
+    <h2>MAP COMPLETE!</h2>
+    <p id="grandText">50 reading sessions done — time for a brand new toy! 🎉🧸</p>
+    <button class="modal-btn" id="grandClose">Hooray!</button>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL (replaces native confirm()) -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal mini-modal">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmText"></p>
+    <div class="mini-actions">
+      <button class="mini-btn cancel" id="confirmNo">Cancel</button>
+      <button class="mini-btn confirm" id="confirmYes">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME MODAL (replaces native prompt()) -->
+<div class="overlay" id="renameOverlay">
+  <div class="modal mini-modal">
+    <h3>Rename player</h3>
+    <input type="text" id="renameInput" maxlength="20">
+    <div class="mini-actions">
+      <button class="mini-btn cancel" id="renameCancel">Cancel</button>
+      <button class="mini-btn confirm" id="renameSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL_STEPS = 50;
+const COLS = 10, ROWS = 5;
+const MARGIN_X = 60, MARGIN_Y = 70;
+const COL_W = (1000 - 2*MARGIN_X) / (COLS-1);
+const ROW_H = (620 - 2*MARGIN_Y) / (ROWS-1);
+const VB_W = 1000, VB_H = 620;
+
+const CHARACTERS = {
+  rabbit:{ emoji:'🐰', name:'Rabbit', verb:'Hops forward!', anim:'hop' },
+  dino:{ emoji:'🦕', name:'Dinosaur', verb:'Stomps forward!', anim:'stomp' },
+  bear:{ emoji:'🐻', name:'Bear', verb:'Lumbers forward!', anim:'lumber' }
+};
+
+const STORAGE_KEY = 'reading-quest-data-v1';
+
+// data shape: { p1:{name, character, step}, p2:{name, character, step} }
+let data = {
+  p1:{ name:'Kid 1', character:null, step:0 },
+  p2:{ name:'Kid 2', character:null, step:0 }
+};
+let activePlayer = null; // 'p1' or 'p2'
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.p1 && parsed.p2){ data = parsed; }
+    }
+  }catch(e){
+    console.warn('Could not load saved progress (storage unavailable in this preview).', e);
+  }
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }catch(e){
+    console.warn('Could not save progress (storage unavailable in this preview). It will work once hosted on GitHub Pages.', e);
+  }
+}
+
+function pointForStep(stepIndex){
+  const r = Math.floor(stepIndex / COLS);
+  let c = stepIndex % COLS;
+  if(r % 2 === 1) c = COLS - 1 - c;
+  return { x: MARGIN_X + c * COL_W, y: MARGIN_Y + r * ROW_H };
+}
+
+function buildMap(){
+  const svg = document.getElementById('mapSvg');
+  svg.setAttribute('viewBox', `0 0 ${VB_W} ${VB_H}`);
+  let html = '';
+  let pts = [];
+  for(let i=0;i<TOTAL_STEPS;i++){ pts.push(pointForStep(i)); }
+  const startPt = {x:30,y:MARGIN_Y};
+  const pathPts = [startPt, ...pts];
+  const polyPoints = pathPts.map(p=>`${p.x},${p.y}`).join(' ');
+  html += `<polyline points="${polyPoints}" fill="none" stroke="#F4D58D" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>`;
+  html += `<polyline points="${polyPoints}" fill="none" stroke="#C9A96A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.25" stroke-dasharray="2,16"/>`;
+  html += `<text x="${startPt.x}" y="${startPt.y+8}" font-size="28" text-anchor="middle">🚩</text>`;
+
+  for(let i=0;i<TOTAL_STEPS;i++){
+    const p = pts[i];
+    const stepNum = i+1;
+    const isMilestone = stepNum % 10 === 0 && stepNum !== TOTAL_STEPS;
+    const isFinal = stepNum === TOTAL_STEPS;
+    let r = isFinal ? 26 : (isMilestone ? 22 : 16);
+    let fill = isFinal ? '#FFD23F' : (isMilestone ? '#FF9F6B' : '#FFFFFF');
+    let stroke = isFinal ? '#E0A800' : (isMilestone ? '#D9712E' : '#C9A96A');
+    html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
+    if(isFinal){
+      html += `<text x="${p.x}" y="${p.y+8}" font-size="26" text-anchor="middle">🏆</text>`;
+    } else if(isMilestone){
+      html += `<text x="${p.x}" y="${p.y-26}" font-size="24" text-anchor="middle">🎁</text>`;
+      html += `<text x="${p.x}" y="${p.y+6}" class="node-label" text-anchor="middle" font-size="14">${stepNum}</text>`;
+    } else {
+      html += `<text x="${p.x}" y="${p.y+5}" class="node-label" text-anchor="middle" font-size="13">${stepNum}</text>`;
+    }
+  }
+  svg.innerHTML = html;
+}
+
+function svgPointToPercent(p){
+  return { leftPct: (p.x/VB_W)*100, topPct: (p.y/VB_H)*100 };
+}
+
+function positionToken(animate){
+  const token = document.getElementById('token');
+  const player = data[activePlayer];
+  const idx = Math.max(player.step-1, -1);
+  const p = idx === -1 ? {x:30,y:MARGIN_Y} : pointForStep(idx);
+  const {leftPct, topPct} = svgPointToPercent(p);
+  token.style.left = leftPct + '%';
+  token.style.top = topPct + '%';
+  if(animate && player.character){
+    const animClass = CHARACTERS[player.character].anim;
+    token.classList.remove('hop','stomp','lumber');
+    void token.offsetWidth;
+    token.classList.add(animClass);
+  }
+}
+
+function renderPlayerScreen(){
+  ['p1','p2'].forEach(pid=>{
+    const p = data[pid];
+    document.getElementById(pid+'Name').textContent = p.name;
+    document.getElementById(pid+'Emoji').textContent = p.character ? CHARACTERS[p.character].emoji : '🙋';
+    document.getElementById(pid+'Status').textContent = p.character
+      ? `${p.step} / ${TOTAL_STEPS} steps`
+      : 'Tap to start';
+  });
+}
+
+function showScreen(name){
+  document.getElementById('playerScreen').style.display = name === 'player' ? 'block' : 'none';
+  document.getElementById('selectScreen').style.display = name === 'select' ? 'block' : 'none';
+  document.getElementById('mapScreen').style.display = name === 'map' ? 'flex' : 'none';
+}
+
+function renderMap(){
+  const player = data[activePlayer];
+  const c = CHARACTERS[player.character];
+  document.getElementById('charEmoji').textContent = c.emoji;
+  document.getElementById('charName').textContent = `${player.name} the ${c.name}`;
+  document.getElementById('token').textContent = c.emoji;
+  document.getElementById('progressPill').textContent = `${player.step} / ${TOTAL_STEPS}`;
+
+  const readBtn = document.getElementById('readBtn');
+  const hint = document.getElementById('hint');
+  if(player.step >= TOTAL_STEPS){
+    readBtn.disabled = true;
+    readBtn.textContent = '🏆 Map complete!';
+    hint.textContent = 'Start a brand new map any time.';
+  } else {
+    readBtn.disabled = false;
+    readBtn.textContent = `✅ I finished a reading session! (${c.verb})`;
+    hint.textContent = 'Tap this every time your reader finishes a session.';
+  }
+  positionToken(false);
+}
+
+function showMilestone(stepNum){
+  const player = data[activePlayer];
+  const c = CHARACTERS[player.character];
+  const overlay = document.getElementById('milestoneOverlay');
+  document.getElementById('milestoneEmoji').textContent = c.emoji;
+  document.getElementById('milestoneText').textContent =
+    `${player.name}'s ${c.name} reached step ${stepNum}! That's 5 minutes of Nintendo playtime!`;
+  overlay.classList.add('show');
+  launchConfetti(overlay.querySelector('.modal'));
+}
+
+function showGrandPrize(){
+  const player = data[activePlayer];
+  document.getElementById('grandText').textContent =
+    `${player.name} finished all 50 reading sessions — time for a brand new toy! 🎉🧸`;
+  const overlay = document.getElementById('grandOverlay');
+  overlay.classList.add('show');
+  launchConfetti(overlay.querySelector('.modal'));
+}
+
+function launchConfetti(container){
+  const emojis = ['🎉','✨','🎊','⭐'];
+  for(let i=0;i<14;i++){
+    const span = document.createElement('span');
+    span.className = 'confetti';
+    span.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    span.style.left = (Math.random()*90)+'%';
+    span.style.animationDuration = (1 + Math.random()*0.8)+'s';
+    span.style.animationDelay = (Math.random()*0.3)+'s';
+    container.appendChild(span);
+    setTimeout(()=>span.remove(), 2200);
+  }
+}
+
+function handleRead(){
+  const player = data[activePlayer];
+  if(player.step >= TOTAL_STEPS) return;
+  player.step += 1;
+  positionToken(true);
+  document.getElementById('progressPill').textContent = `${player.step} / ${TOTAL_STEPS}`;
+  saveData();
+
+  setTimeout(()=>{
+    if(player.step === TOTAL_STEPS){
+      showGrandPrize();
+      renderMap();
+    } else if(player.step % 10 === 0){
+      showMilestone(player.step);
+      renderMap();
+    } else {
+      renderMap();
+    }
+  }, 650);
+}
+
+function showConfirm(message, onYes){
+  const overlay = document.getElementById('confirmOverlay');
+  document.getElementById('confirmText').textContent = message;
+  overlay.classList.add('show');
+
+  const yesBtn = document.getElementById('confirmYes');
+  const noBtn = document.getElementById('confirmNo');
+  function cleanup(){
+    overlay.classList.remove('show');
+    yesBtn.removeEventListener('click', onYesClick);
+    noBtn.removeEventListener('click', onNoClick);
+  }
+  function onYesClick(){ cleanup(); onYes(); }
+  function onNoClick(){ cleanup(); }
+  yesBtn.addEventListener('click', onYesClick);
+  noBtn.addEventListener('click', onNoClick);
+}
+
+function showRename(currentName, onSave){
+  const overlay = document.getElementById('renameOverlay');
+  const input = document.getElementById('renameInput');
+  input.value = currentName;
+  overlay.classList.add('show');
+  setTimeout(()=>{ input.focus(); input.select(); }, 50);
+
+  const saveBtn = document.getElementById('renameSave');
+  const cancelBtn = document.getElementById('renameCancel');
+  function cleanup(){
+    overlay.classList.remove('show');
+    saveBtn.removeEventListener('click', onSaveClick);
+    cancelBtn.removeEventListener('click', onCancelClick);
+    input.removeEventListener('keydown', onKeydown);
+  }
+  function onSaveClick(){
+    const val = input.value.trim();
+    cleanup();
+    if(val) onSave(val);
+  }
+  function onCancelClick(){ cleanup(); }
+  function onKeydown(e){ if(e.key === 'Enter') onSaveClick(); }
+  saveBtn.addEventListener('click', onSaveClick);
+  cancelBtn.addEventListener('click', onCancelClick);
+  input.addEventListener('keydown', onKeydown);
+}
+
+function handleUndo(){
+  const player = data[activePlayer];
+  if(player.step <= 0) return;
+  showConfirm(`Move ${player.name}'s character back one step?`, ()=>{
+    player.step -= 1;
+    positionToken(true);
+    saveData();
+    renderMap();
+  });
+}
+
+// ---- event wiring ----
+document.querySelectorAll('.player-card').forEach(card=>{
+  card.addEventListener('click', (e)=>{
+    if(e.target.dataset.rename) return; // handled separately
+    activePlayer = card.dataset.player;
+    const player = data[activePlayer];
+    if(player.character){
+      showScreen('map');
+      renderMap();
+    } else {
+      showScreen('select');
+    }
+  });
+});
+
+document.querySelectorAll('[data-rename]').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const pid = btn.dataset.rename;
+    const current = data[pid].name;
+    showRename(current, (newName)=>{
+      data[pid].name = newName;
+      saveData();
+      renderPlayerScreen();
+    });
+  });
+});
+
+document.getElementById('backFromSelect').addEventListener('click', ()=>{
+  showScreen('player');
+  renderPlayerScreen();
+});
+
+document.querySelectorAll('.char-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    data[activePlayer].character = card.dataset.char;
+    saveData();
+    showScreen('map');
+    renderMap();
+  });
+});
+
+document.getElementById('readBtn').addEventListener('click', handleRead);
+document.getElementById('undoBtn').addEventListener('click', handleUndo);
+
+document.getElementById('changeCharBtn').addEventListener('click', ()=>{
+  showConfirm("Choose a new explorer? Step progress on the map stays the same.", ()=>{
+    showScreen('select');
+  });
+});
+
+document.getElementById('switchPlayerBtn').addEventListener('click', ()=>{
+  showScreen('player');
+  renderPlayerScreen();
+});
+
+document.getElementById('milestoneClose').addEventListener('click', ()=>{
+  const overlay = document.getElementById('milestoneOverlay');
+  overlay.classList.remove('show');
+  overlay.querySelector('.modal').querySelectorAll('.confetti').forEach(e=>e.remove());
+});
+
+document.getElementById('grandClose').addEventListener('click', ()=>{
+  const overlay = document.getElementById('grandOverlay');
+  overlay.classList.remove('show');
+  overlay.querySelector('.modal').querySelectorAll('.confetti').forEach(e=>e.remove());
+  showConfirm('Start a fresh new map for another 50 sessions?', ()=>{
+    data[activePlayer].step = 0;
+    saveData();
+    renderPlayerScreen();
+  });
+  showScreen('player');
+  renderPlayerScreen();
+});
+
+// ---- init ----
+loadData();
+buildMap();
+renderPlayerScreen();
+showScreen('player');
+</script>
+
+</body>
+</html>
