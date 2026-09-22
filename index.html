@@ -6,15 +6,15 @@
 <title>Reading Quest</title>
 <style>
   :root{
-    --sky-top:#BFEAF5;
-    --sky-bottom:#E9F8E0;
-    --grass:#8FD14F;
-    --grass-dark:#6CB23B;
-    --path:#F4D58D;
-    --path-edge:#C9A96A;
+    --sky-top:#1a0533;
+    --sky-bottom:#3b1a6e;
+    --grass:#2d0f5e;
+    --grass-dark:#1a0533;
+    --path:#c084fc;
+    --path-edge:#7c3aed;
     --sun:#FFD23F;
-    --coral:#FF6B6B;
-    --ink:#2E4A2E;
+    --coral:#c084fc;
+    --ink:#1a0533;
     --card-bg:#FFFFFF;
   }
   *{box-sizing:border-box;}
@@ -25,73 +25,94 @@
     overflow-x:hidden;
   }
   body{
-    background:linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-top) 55%, var(--sky-bottom) 55%, var(--sky-bottom) 100%);
+    background:linear-gradient(160deg, #0d0221 0%, #1a0533 40%, #3b1a6e 100%);
     min-height:100vh;
     display:flex; flex-direction:column; align-items:center;
     padding:16px;
+    color:#f3e8ff;
   }
   .sun{
-    position:fixed; top:24px; right:24px; width:70px; height:70px;
-    background:var(--sun); border-radius:50%;
-    box-shadow:0 0 0 8px rgba(255,210,63,0.35);
-    z-index:0;
+    position:fixed; top:24px; right:24px; width:60px; height:60px;
+    background:#f0e68c; border-radius:50%;
+    box-shadow:0 0 0 8px rgba(240,230,140,0.2), 0 0 40px rgba(240,230,140,0.3);
+    z-index:0; font-size:2rem; display:flex; align-items:center; justify-content:center;
   }
-  .cloud{ position:fixed; background:#fff; border-radius:50px; opacity:0.9; z-index:0; }
-  h1{ font-size:2rem; margin:6px 0 2px 0; text-align:center; text-shadow:2px 2px 0 #fff; z-index:1; }
-  .subtitle{ margin:0 0 14px 0; opacity:0.8; text-align:center; z-index:1;}
+  .star-bg{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .star-bg span{
+    position:absolute; border-radius:50%; background:#fff;
+    animation:twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.2; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.4); }
+  }
+  h1{ font-size:2rem; margin:6px 0 2px 0; text-align:center; text-shadow:0 0 20px #c084fc, 2px 2px 0 #7c3aed; z-index:1; color:#f3e8ff; }
+  .subtitle{ margin:0 0 14px 0; opacity:0.8; text-align:center; z-index:1; color:#d8b4fe;}
 
   /* ---------- PLAYER SELECT ---------- */
   #playerScreen{ width:100%; max-width:560px; z-index:1; }
   .player-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:10px; }
   .player-card{
-    background:var(--card-bg); border:4px solid transparent; border-radius:22px;
+    background:rgba(255,255,255,0.08); border:3px solid rgba(192,132,252,0.3); border-radius:22px;
     padding:20px 10px; text-align:center; cursor:pointer;
-    box-shadow:0 6px 0 rgba(0,0,0,0.08);
-    transition:transform .15s ease, border-color .15s ease;
+    box-shadow:0 6px 0 rgba(0,0,0,0.3), 0 0 20px rgba(192,132,252,0.1);
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    color:#f3e8ff;
   }
-  .player-card:hover{ transform:translateY(-4px); border-color:var(--coral); }
+  .player-card:hover{ transform:translateY(-4px); border-color:#c084fc; box-shadow:0 6px 0 rgba(0,0,0,0.3), 0 0 30px rgba(192,132,252,0.4); }
   .player-card .emoji{ font-size:3rem; display:block; }
   .player-card .pname{ font-weight:bold; margin-top:8px; font-size:1.1rem; }
   .player-card .pstatus{ font-size:.8rem; opacity:.65; margin-top:4px; }
   .rename-btn{
     margin-top:8px; background:none; border:none; text-decoration:underline;
-    font-size:.75rem; opacity:.55; cursor:pointer; color:var(--ink);
+    font-size:.75rem; opacity:.6; cursor:pointer; color:#d8b4fe;
   }
 
   /* ---------- CHARACTER SELECT ---------- */
-  #selectScreen{ width:100%; max-width:760px; z-index:1; display:none; }
-  .char-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:10px; }
+  #selectScreen{ width:100%; max-width:860px; z-index:1; display:none; }
+  .char-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:10px; }
+  @media(max-width:540px){ .char-grid{ grid-template-columns:repeat(2,1fr); } }
   .char-card{
-    background:var(--card-bg); border:4px solid transparent; border-radius:22px;
+    background:rgba(255,255,255,0.07); border:3px solid rgba(192,132,252,0.3); border-radius:22px;
     padding:18px 8px 14px 8px; text-align:center; cursor:pointer;
-    box-shadow:0 6px 0 rgba(0,0,0,0.08);
-    transition:transform .15s ease, border-color .15s ease;
-    user-select:none;
+    box-shadow:0 6px 0 rgba(0,0,0,0.3);
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    user-select:none; color:#f3e8ff;
   }
-  .char-card:hover{ transform:translateY(-4px); border-color:var(--coral); }
+  .char-card:hover{ transform:translateY(-4px); border-color:#c084fc; box-shadow:0 6px 0 rgba(0,0,0,0.3), 0 0 24px rgba(192,132,252,0.5); }
   .char-card .emoji{ font-size:3.4rem; display:block; }
-  .char-card .name{ font-weight:bold; margin-top:6px; font-size:1.05rem;}
-  .char-card .verb{ font-size:.8rem; opacity:.65; margin-top:2px;}
-  .back-link{ background:none; border:none; text-decoration:underline; cursor:pointer; opacity:.6; margin-bottom:10px; font-size:.9rem; color:var(--ink); }
+  .char-card .name{ font-weight:bold; margin-top:6px; font-size:1.05rem; color:#f3e8ff;}
+  .char-card .verb{ font-size:.8rem; opacity:.65; margin-top:2px; color:#d8b4fe;}
+  .back-link{ background:none; border:none; text-decoration:underline; cursor:pointer; opacity:.6; margin-bottom:10px; font-size:.9rem; color:#d8b4fe; }
 
   /* ---------- MAP SCREEN ---------- */
   #mapScreen{ width:100%; max-width:980px; display:none; flex-direction:column; align-items:center; z-index:1;}
   .topbar{
     width:100%; display:flex; justify-content:space-between; align-items:center;
-    background:#ffffffcc; border-radius:16px; padding:8px 16px; margin-bottom:10px;
-    font-size:.95rem; flex-wrap:wrap; gap:6px;
+    background:rgba(255,255,255,0.07); border:1px solid rgba(192,132,252,0.2); border-radius:16px; padding:8px 16px; margin-bottom:10px;
+    font-size:.95rem; flex-wrap:wrap; gap:6px; color:#f3e8ff;
   }
   .topbar b{ font-size:1.1rem; }
-  .progress-pill{ background:var(--grass-dark); color:#fff; padding:4px 12px; border-radius:999px; font-weight:bold; }
-  .link-btn{ background:none; border:none; text-decoration:underline; cursor:pointer; color:var(--ink); opacity:.6; font-size:.85rem; }
+  .progress-pill{ background:linear-gradient(90deg,#7c3aed,#c084fc); color:#fff; padding:4px 12px; border-radius:999px; font-weight:bold; box-shadow:0 0 12px rgba(192,132,252,0.5); }
+  .link-btn{ background:none; border:none; text-decoration:underline; cursor:pointer; color:#d8b4fe; opacity:.7; font-size:.85rem; }
 
   .map-wrap{
     position:relative; width:100%; border-radius:24px; overflow:hidden;
-    background:linear-gradient(to bottom, var(--grass) 0%, var(--grass-dark) 100%);
-    box-shadow:0 8px 0 rgba(0,0,0,0.08);
+    background:linear-gradient(160deg, #0d0221 0%, #1a0533 60%, #2d1057 100%);
+    box-shadow:0 8px 0 rgba(0,0,0,0.4), 0 0 40px rgba(124,58,237,0.3);
+    border:2px solid rgba(192,132,252,0.2);
   }
   .map-wrap svg{ display:block; width:100%; height:auto; }
-  .node-label{ font-size:18px; font-weight:bold; fill:#6b4f23; font-family:inherit; }
+  .node-label{ font-size:18px; font-weight:bold; fill:#e9d5ff; font-family:inherit; }
+  .token.sparkle{ animation:sparkleAnim .8s ease; }
+  @keyframes sparkleAnim{
+    0%{ transform:translate(-50%,-65%) scale(1) rotate(0deg);}
+    20%{ transform:translate(-50%,-90%) scale(1.2) rotate(-5deg);}
+    40%{ transform:translate(-50%,-110%) scale(1.1) rotate(5deg);}
+    60%{ transform:translate(-50%,-80%) scale(1.15) rotate(-3deg);}
+    80%{ transform:translate(-50%,-60%) scale(1.05) rotate(2deg);}
+    100%{ transform:translate(-50%,-65%) scale(1) rotate(0deg);}
+  }
   .token{
     position:absolute; font-size:34px; line-height:1;
     transform:translate(-50%,-65%);
@@ -124,19 +145,19 @@
 
   .action-area{ margin-top:16px; text-align:center; z-index:1; }
   .read-btn{
-    background:var(--coral); color:#fff; border:none; border-radius:999px;
+    background:linear-gradient(135deg,#7c3aed,#c084fc); color:#fff; border:none; border-radius:999px;
     padding:16px 32px; font-size:1.15rem; font-weight:bold; cursor:pointer;
-    box-shadow:0 5px 0 #c94f4f;
+    box-shadow:0 5px 0 #5b21b6, 0 0 20px rgba(192,132,252,0.5);
     transition:transform .1s ease, box-shadow .1s ease;
   }
-  .read-btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #c94f4f; }
-  .read-btn:disabled{ opacity:.5; cursor:default; box-shadow:0 5px 0 #c94f4f; }
+  .read-btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #5b21b6; }
+  .read-btn:disabled{ opacity:.5; cursor:default; }
   .undo-btn{
     margin-top:10px; background:none; border:none; text-decoration:underline;
-    cursor:pointer; color:var(--ink); opacity:.55; font-size:.85rem;
+    cursor:pointer; color:#d8b4fe; opacity:.6; font-size:.85rem;
   }
-  .undo-btn:hover{ opacity:.85; }
-  .hint{ margin-top:8px; font-size:.85rem; opacity:.65; }
+  .undo-btn:hover{ opacity:1; }
+  .hint{ margin-top:8px; font-size:.85rem; opacity:.65; color:#d8b4fe; }
 
   /* ---------- MODAL ---------- */
   .overlay{
@@ -160,10 +181,11 @@
   .modal h2{ margin:4px 0; }
   .modal p{ margin:6px 0 18px 0; line-height:1.4; }
   .modal-btn{
-    background:var(--grass-dark); color:#fff; border:none; border-radius:999px;
+    background:linear-gradient(135deg,#7c3aed,#c084fc); color:#fff; border:none; border-radius:999px;
     padding:12px 26px; font-size:1rem; font-weight:bold; cursor:pointer;
+    box-shadow:0 4px 0 #5b21b6;
   }
-  .modal.grand{ background:linear-gradient(160deg,#FFF6D9,#FFE7A0); }
+  .modal.grand{ background:linear-gradient(160deg,#1a0533,#3b1a6e); color:#f3e8ff; }
   .confetti{ position:absolute; top:-10px; font-size:1.4rem; animation:fall linear forwards; }
   @keyframes fall{ to{ transform:translateY(420px) rotate(360deg); opacity:0; } }
 
@@ -174,26 +196,32 @@
   .mini-btn{
     border:none; border-radius:999px; padding:10px 20px; font-size:.95rem; font-weight:bold; cursor:pointer;
   }
-  .mini-btn.confirm{ background:var(--grass-dark); color:#fff; }
-  .mini-btn.cancel{ background:#eee; color:var(--ink); }
+  .mini-btn.confirm{ background:linear-gradient(135deg,#7c3aed,#c084fc); color:#fff; box-shadow:0 3px 0 #5b21b6; }
+  .mini-btn.cancel{ background:rgba(255,255,255,0.15); color:#f3e8ff; }
   .mini-modal input[type=text]{
     width:100%; padding:10px 12px; border-radius:12px; border:2px solid #ddd;
     font-size:1rem; margin-bottom:16px; text-align:center; font-family:inherit;
   }
 
   .save-note{
-    margin-top:18px; font-size:.7rem; opacity:.5; text-align:center; max-width:400px; z-index:1;
+    margin-top:18px; font-size:.7rem; opacity:.5; text-align:center; max-width:400px; z-index:1; color:#d8b4fe;
+  }
+  .modal{ background:#1e0b3a; color:#f3e8ff; }
+  .modal h2,.modal h3{ color:#f3e8ff; }
+  .modal p{ color:#d8b4fe; }
+  .mini-modal input[type=text]{
+    background:rgba(255,255,255,0.1); border:2px solid rgba(192,132,252,0.4);
+    color:#f3e8ff;
   }
 </style>
 </head>
 <body>
 
-<div class="sun"></div>
-<div class="cloud" style="top:60px;left:8%;width:90px;height:34px;"></div>
-<div class="cloud" style="top:100px;left:70%;width:70px;height:28px;"></div>
+<div class="sun">🌙</div>
+<div class="star-bg" id="starBg"></div>
 
-<h1>📖 Reading Quest</h1>
-<p class="subtitle" id="subtitle">Finish a reading session, take a step on the map!</p>
+<h1>✨ Magic Reading Quest ✨</h1>
+<p class="subtitle" id="subtitle">Complete a reading session to journey to the enchanted castle!</p>
 
 <!-- PLAYER SELECT -->
 <div id="playerScreen">
@@ -217,6 +245,7 @@
 <div id="selectScreen">
   <button class="back-link" id="backFromSelect">&larr; back to players</button>
   <div class="char-grid">
+    <div class="char-card" data-char="unicorn"><span class="emoji">🦄</span><div class="name">Unicorn</div><div class="verb">glides through magic</div></div>
     <div class="char-card" data-char="rabbit"><span class="emoji">🐰</span><div class="name">Rabbit</div><div class="verb">hops along the path</div></div>
     <div class="char-card" data-char="dino"><span class="emoji">🦕</span><div class="name">Dinosaur</div><div class="verb">stomps along the path</div></div>
     <div class="char-card" data-char="bear"><span class="emoji">🐻</span><div class="name">Bear</div><div class="verb">waddles along the path</div></div>
@@ -252,20 +281,20 @@
 <!-- MILESTONE MODAL -->
 <div class="overlay" id="milestoneOverlay">
   <div class="modal" id="milestoneModal">
-    <span class="big-emoji dance" id="milestoneEmoji">🎁</span>
-    <h2>Congrats!</h2>
+    <span class="big-emoji dance" id="milestoneEmoji">🌟</span>
+    <h2>Magic Milestone! ✨</h2>
     <p id="milestoneText">5 minutes of Nintendo playtime earned!</p>
-    <button class="modal-btn" id="milestoneClose">Yay! Keep going</button>
+    <button class="modal-btn" id="milestoneClose">Yay! Keep going ✨</button>
   </div>
 </div>
 
 <!-- GRAND PRIZE MODAL -->
 <div class="overlay" id="grandOverlay">
   <div class="modal grand" id="grandModal">
-    <span class="big-emoji dance">🏆</span>
-    <h2>MAP COMPLETE!</h2>
-    <p id="grandText">50 reading sessions done — time for a brand new toy! 🎉🧸</p>
-    <button class="modal-btn" id="grandClose">Hooray!</button>
+    <span class="big-emoji dance">🏰</span>
+    <h2>Castle Reached! 🌟</h2>
+    <p id="grandText">The enchanted castle is yours — time for a brand new toy! 🎁✨</p>
+    <button class="modal-btn" id="grandClose">Hooray! 🦄</button>
   </div>
 </div>
 
@@ -302,6 +331,7 @@ const ROW_H = (620 - 2*MARGIN_Y) / (ROWS-1);
 const VB_W = 1000, VB_H = 620;
 
 const CHARACTERS = {
+  unicorn:{ emoji:'🦄', name:'Unicorn', verb:'Glides through magic!', anim:'sparkle' },
   rabbit:{ emoji:'🐰', name:'Rabbit', verb:'Hops forward!', anim:'hop' },
   dino:{ emoji:'🦕', name:'Dinosaur', verb:'Stomps forward!', anim:'stomp' },
   bear:{ emoji:'🐻', name:'Bear', verb:'Lumbers forward!', anim:'lumber' }
@@ -347,33 +377,54 @@ function buildMap(){
   const svg = document.getElementById('mapSvg');
   svg.setAttribute('viewBox', `0 0 ${VB_W} ${VB_H}`);
   let html = '';
+
+  // scattered background stars
+  const starEmojis = ['✨','⭐','🌟','💫'];
+  const rng = (seed,max)=>{ let x=Math.sin(seed)*10000; return (x-Math.floor(x))*max; };
+  for(let i=0;i<28;i++){
+    const sx = rng(i*7+1, VB_W); const sy = rng(i*13+3, VB_H);
+    const se = starEmojis[Math.floor(rng(i*3,4))];
+    const ss = 10 + rng(i*5,12);
+    html += `<text x="${sx}" y="${sy}" font-size="${ss}" text-anchor="middle" opacity="${0.3+rng(i*2,0.5)}">${se}</text>`;
+  }
+
   let pts = [];
   for(let i=0;i<TOTAL_STEPS;i++){ pts.push(pointForStep(i)); }
   const startPt = {x:30,y:MARGIN_Y};
   const pathPts = [startPt, ...pts];
   const polyPoints = pathPts.map(p=>`${p.x},${p.y}`).join(' ');
-  html += `<polyline points="${polyPoints}" fill="none" stroke="#F4D58D" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>`;
-  html += `<polyline points="${polyPoints}" fill="none" stroke="#C9A96A" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.25" stroke-dasharray="2,16"/>`;
-  html += `<text x="${startPt.x}" y="${startPt.y+8}" font-size="28" text-anchor="middle">🚩</text>`;
+
+  // glowing magic path
+  html += `<polyline points="${polyPoints}" fill="none" stroke="#7c3aed" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>`;
+  html += `<polyline points="${polyPoints}" fill="none" stroke="#c084fc" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`;
+  html += `<polyline points="${polyPoints}" fill="none" stroke="#f3e8ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" stroke-dasharray="4,20"/>`;
+
+  // start wand
+  html += `<text x="${startPt.x}" y="${startPt.y+8}" font-size="26" text-anchor="middle">🧙</text>`;
 
   for(let i=0;i<TOTAL_STEPS;i++){
     const p = pts[i];
     const stepNum = i+1;
     const isMilestone = stepNum % 10 === 0 && stepNum !== TOTAL_STEPS;
     const isFinal = stepNum === TOTAL_STEPS;
-    let r = isFinal ? 26 : (isMilestone ? 22 : 16);
-    let fill = isFinal ? '#FFD23F' : (isMilestone ? '#FF9F6B' : '#FFFFFF');
-    let stroke = isFinal ? '#E0A800' : (isMilestone ? '#D9712E' : '#C9A96A');
-    html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
+    let r = isFinal ? 30 : (isMilestone ? 24 : 16);
+    let fill = isFinal ? '#ffd700' : (isMilestone ? '#9333ea' : 'rgba(124,58,237,0.5)');
+    let stroke = isFinal ? '#f59e0b' : (isMilestone ? '#c084fc' : '#a855f7');
+    let glow = isFinal ? '0 0 16px #ffd700' : (isMilestone ? '0 0 12px #c084fc' : 'none');
+    html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="3" filter="${isMilestone||isFinal?'url(#glow)':'none'}"/>`;
     if(isFinal){
-      html += `<text x="${p.x}" y="${p.y+8}" font-size="26" text-anchor="middle">🏆</text>`;
+      html += `<text x="${p.x}" y="${p.y-34}" font-size="36" text-anchor="middle">🏰</text>`;
+      html += `<text x="${p.x}" y="${p.y+6}" class="node-label" text-anchor="middle" font-size="11" fill="#1a0533">50</text>`;
     } else if(isMilestone){
-      html += `<text x="${p.x}" y="${p.y-26}" font-size="24" text-anchor="middle">🎁</text>`;
-      html += `<text x="${p.x}" y="${p.y+6}" class="node-label" text-anchor="middle" font-size="14">${stepNum}</text>`;
+      html += `<text x="${p.x}" y="${p.y-28}" font-size="22" text-anchor="middle">🌟</text>`;
+      html += `<text x="${p.x}" y="${p.y+6}" class="node-label" text-anchor="middle" font-size="13">${stepNum}</text>`;
     } else {
-      html += `<text x="${p.x}" y="${p.y+5}" class="node-label" text-anchor="middle" font-size="13">${stepNum}</text>`;
+      html += `<text x="${p.x}" y="${p.y+5}" class="node-label" text-anchor="middle" font-size="12">${stepNum}</text>`;
     }
   }
+
+  // SVG glow filter
+  html = `<defs><filter id="glow"><feGaussianBlur stdDeviation="4" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>` + html;
   svg.innerHTML = html;
 }
 
@@ -391,7 +442,7 @@ function positionToken(animate){
   token.style.top = topPct + '%';
   if(animate && player.character){
     const animClass = CHARACTERS[player.character].anim;
-    token.classList.remove('hop','stomp','lumber');
+    token.classList.remove('hop','stomp','lumber','sparkle');
     void token.offsetWidth;
     token.classList.add(animClass);
   }
@@ -442,7 +493,7 @@ function showMilestone(stepNum){
   const overlay = document.getElementById('milestoneOverlay');
   document.getElementById('milestoneEmoji').textContent = c.emoji;
   document.getElementById('milestoneText').textContent =
-    `${player.name}'s ${c.name} reached step ${stepNum}! That's 5 minutes of Nintendo playtime!`;
+    `${player.name}'s ${c.name} reached step ${stepNum}! ✨ That's 5 minutes of Nintendo playtime!`;
   overlay.classList.add('show');
   launchConfetti(overlay.querySelector('.modal'));
 }
@@ -450,14 +501,14 @@ function showMilestone(stepNum){
 function showGrandPrize(){
   const player = data[activePlayer];
   document.getElementById('grandText').textContent =
-    `${player.name} finished all 50 reading sessions — time for a brand new toy! 🎉🧸`;
+    `${player.name} reached the enchanted castle after 50 reading sessions — time for a brand new toy! 🏰🎁✨`;
   const overlay = document.getElementById('grandOverlay');
   overlay.classList.add('show');
   launchConfetti(overlay.querySelector('.modal'));
 }
 
 function launchConfetti(container){
-  const emojis = ['🎉','✨','🎊','⭐'];
+  const emojis = ['✨','🌟','💫','⭐','🦄','🔮'];
   for(let i=0;i<14;i++){
     const span = document.createElement('span');
     span.className = 'confetti';
@@ -623,6 +674,18 @@ document.getElementById('grandClose').addEventListener('click', ()=>{
 });
 
 // ---- init ----
+// generate twinkling star background
+(function(){
+  const bg = document.getElementById('starBg');
+  if(!bg) return;
+  for(let i=0;i<60;i++){
+    const s = document.createElement('span');
+    const size = 1+Math.random()*3;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+    bg.appendChild(s);
+  }
+})();
+
 loadData();
 buildMap();
 renderPlayerScreen();
